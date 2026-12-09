@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tip Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  input[type="number"] { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+  .tips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .tips button { flex: 1; min-width: 60px; padding: 10px 0; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; background: #f5f5f5; cursor: pointer; }
+  .tips button.active { background: #222; color: #fff; border-color: #222; }
+  #calc { width: 100%; margin-top: 20px; padding: 12px; font-size: 1.1rem; border: none; border-radius: 8px; background: #222; color: #fff; cursor: pointer; }
+  #result { margin-top: 20px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; line-height: 1.8; display: none; }
+  #result b { float: right; }
+  footer { margin-top: 24px; color: #999; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+  <h1>Tip Calculator</h1>
+  <p class="sub">Split the bill, tip included.</p>
+  <label for="bill">Bill amount ($)</label>
+  <input id="bill" type="number" min="0" step="0.01" placeholder="0.00">
+  <label>Tip</label>
+  <div class="tips" id="tips">
+    <button data-tip="10">10%</button>
+    <button data-tip="15" class="active">15%</button>
+    <button data-tip="20">20%</button>
+    <button data-tip="25">25%</button>
+    <button data-tip="custom">Custom</button>
+  </div>
+  <input id="customTip" type="number" min="0" step="1" placeholder="Custom tip %" style="display:none; margin-top:8px;">
+  <label for="people">People</label>
+  <input id="people" type="number" min="1" step="1" value="1">
+  <button id="calc">Calculate</button>
+  <div id="result">
+    <div>Tip <b id="tipAmount">$0.00</b></div>
+    <div>Total <b id="totalAmount">$0.00</b></div>
+    <div>Per person <b id="perPerson">$0.00</b></div>
+  </div>
+  <footer>Built for MLH Global Hack Week: Open Source Week 2026.</footer>
+<script>
+  let tipPct = 15;
+  const tipsEl = document.getElementById('tips');
+  const customEl = document.getElementById('customTip');
+  tipsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    tipsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (btn.dataset.tip === 'custom') {
+      customEl.style.display = 'block';
+      customEl.focus();
+    } else {
+      customEl.style.display = 'none';
+      tipPct = Number(btn.dataset.tip);
+    }
+  });
+  customEl.addEventListener('input', () => {
+    tipPct = Number(customEl.value) || 0;
+  });
+  document.getElementById('calc').addEventListener('click', () => {
+    const bill = Math.max(0, Number(document.getElementById('bill').value) || 0);
+    const people = Math.max(1, Math.floor(Number(document.getElementById('people').value) || 1));
+    const tip = bill * tipPct / 100;
+    const total = bill + tip;
+    document.getElementById('tipAmount').textContent = '$' + tip.toFixed(2);
+    document.getElementById('totalAmount').textContent = '$' + total.toFixed(2);
+    document.getElementById('perPerson').textContent = '$' + (total / people).toFixed(2);
+    document.getElementById('result').style.display = 'block';
+  });
+</script>
+</body>
+</html>
